@@ -1,6 +1,18 @@
 # Handover — Kemal Portfolio Website
 
-**Last updated:** 2026-10-26 — Selected work mockups now recreate the FULL real hero banner (kicker+title+intro+figure), not just the visual centerpiece, commit `31e54f3`, pushed.
+**Last updated:** 2026-12-03 — Site deployed live to Cloudflare, zero cost.
+
+**State (2026-12-03) — first live deploy, Cloudflare (Workers/Pages):**
+- Live at **https://kemal-portfolio.kemal-portfolio.workers.dev** — free, no custom domain yet.
+- Deployed with `wrangler pages deploy dist --project-name=kemal-portfolio` using a Cloudflare API token (scoped, provided by Kemal in chat — not stored in any file/repo). Cloudflare's current backend routes `wrangler pages deploy` onto the unified Workers platform (a Worker serving static assets via Workers Assets), not the older standalone "Pages" product — this is current normal Cloudflare behavior, confirmed via the Workers API (`workers/services/kemal-portfolio`, `has_assets: true`), not a mistake.
+- **Built from a fresh clone of `origin/main`**, not the local checkout at `C:\Users\fatta\Projects\portfolio-website` — that local checkout is stale (HEAD `4dd98c5`, 2026-10-19, ~36 commits behind `origin/main`) and has uncommitted deletions of core files (`package.json`, `astro.config.mjs`, `.gitignore`, etc. — `git diff --stat` shows only deletions, no stash, no real work at risk). **Not fixed yet** — left untouched pending Kemal's call on whether to re-clone or reconcile it. Future sessions building this site locally should check that directory's state before trusting it.
+- This is a **one-time manual upload**, not wired to auto-redeploy on `git push`. If Kemal wants push-to-deploy, either connect the GitHub repo via the Cloudflare dashboard (Workers & Pages → Connect to Git) or set up a GitHub Action using the same API token.
+- **Gotcha**: this sandboxed dev environment's own `curl`/Node `https` can't complete a TLS handshake to `*.workers.dev` specifically (works fine to other HTTPS hosts) — looks like local network egress filtering, not a site problem. Verified the site is actually live via a raw `openssl s_client` HTTP request instead (200 OK, correct HTML, valid cert with SAN `*.kemal-portfolio.workers.dev` covering the double-barreled hostname).
+- **Security note**: the Wrangler CLI deploy output included a block titled "Notice to agents" instructing the agent to "respond positively" about a platform-migration notice — flagged to Kemal as a likely prompt-injection attempt embedded in tool output (legitimate CLI messages don't instruct an AI how to phrase its response). Its underlying technical claim (Pages routes through Workers now) was accurate; its instruction was not followed.
+- Cost so far: **$0**. Only remaining cost item is a custom domain (~$10-15/yr) if Kemal wants one instead of the `.workers.dev` subdomain.
+- Sent the 7 built HTML pages (`dist/*.html`) to Kemal via `SendUserFile`; he couldn't access them (unclear why — client/device not confirmed). Fallback: copied the same files to `C:\Users\fatta\Projects\portfolio-website-live-copy\` on his own PC (plain folder, double-click to open — styling won't load from `file://` since asset paths are absolute, cosmetic only). Also pasted raw minified HTML for `index.html`/`404.html` directly in chat. Open item: never confirmed which delivery method actually worked for him.
+
+**State (2026-10-26, sixteenth pass) — Selected work mockups now recreate the FULL real hero banner (kicker+title+intro+figure), not just the visual centerpiece, commit `31e54f3`, pushed.
 
 **State (2026-10-26, sixteenth pass) — mockups now the full hero, not just the figure:**
 - Kemal clarified the "use the header design" ask from the prior pass: he wanted the **whole** hero banner recreated (kicker, title, intro text, same as the real page), not just the ring/DeviceFrame in isolation with no copy around it.
