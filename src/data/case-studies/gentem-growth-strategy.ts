@@ -99,10 +99,6 @@ export const caseStudy = {
       { month: "Dec 2025", actual: "2,672,786", target: "2,500,000", efficiency: -6.9 },
       { month: "Jan 2026", actual: "2,355,270", target: "2,721,519", efficiency: 13.5 },
     ],
-    callouts: [
-      { month: "November", value: "IDR 2.88M", delta: "5.8% above target cost" },
-      { month: "January", value: "IDR 2.36M", delta: "13.5% below target cost" },
-    ],
     takeaway:
       "Cost per FPDP decreased by approximately 18.2% from November to January. January was the first of these three months to beat the cost target — Rp366,249 under, alongside 112% Total Contract target achievement.",
   },

@@ -23,10 +23,10 @@ import CostDeltaChart from "../../components/case-study/CostDeltaChart.astro";
 import AcquisitionFunnel from "../../components/case-study/AcquisitionFunnel.astro";
 import EvidenceFigure from "../../components/case-study/EvidenceFigure.astro";
 import { caseStudy } from "../../data/case-studies/gentem-growth-strategy";
-import googleAdsShot from "../../assets/images/case-studies/gentem/google-ads.webp";
-import googleCrmShot from "../../assets/images/case-studies/gentem/google-crm.webp";
-import metaAdsShot from "../../assets/images/case-studies/gentem/meta-ads.webp";
-import metaCrmShot from "../../assets/images/case-studies/gentem/meta-crm.webp";
+import googleAdsShot from "../../assets/images/case-studies/gentem/google-ads.png";
+import googleCrmShot from "../../assets/images/case-studies/gentem/google-crm.png";
+import metaAdsShot from "../../assets/images/case-studies/gentem/meta-ads.png";
+import metaCrmShot from "../../assets/images/case-studies/gentem/meta-crm.png";
 
 const { header, sidebar, glossary, overview, funnel, costPerFpdp, channels, closing } = caseStudy;
 
@@ -256,48 +256,36 @@ const targetPoints = costPerFpdp.target.map((v, i) => ({
             verdict="Less cost. More discipline."
           />
           <p class="text-caption cs-chart-caption">{costPerFpdp.referenceNote}</p>
+        </div>
+      </div>
 
-          <div class="cs-table-wrap cs-efficiency-table-wrap">
-            <table class="cs-table">
-              <caption class="text-caption">Actual vs. target cost per FPDP (IDR)</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Month</th>
-                  <th scope="col">Actual</th>
-                  <th scope="col">Target</th>
-                  <th scope="col">Efficiency</th>
-                </tr>
-              </thead>
-              <tbody>
-                {
-                  costPerFpdp.efficiencyRows.map((row, i) => (
-                    <tr class:list={[i === costPerFpdp.efficiencyRows.length - 1 && "final-row"]}>
-                      <th scope="row">{row.month}</th>
-                      <td class="tabular-nums">{row.actual}</td>
-                      <td class="tabular-nums">{row.target}</td>
-                      <td class="tabular-nums" class:list={[row.efficiency > 0 && "cs-efficiency-pos"]}>
-                        {row.efficiency > 0 ? "+" : ""}
-                        {row.efficiency.toFixed(1)}%
-                      </td>
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </table>
-          </div>
-
-          <div class="cs-callouts">
+      <div class="cs-table-wrap cs-efficiency-table-wrap reveal">
+        <table class="cs-table">
+          <caption class="text-caption">Actual vs. target cost per FPDP (IDR)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col">Actual</th>
+              <th scope="col">Target</th>
+              <th scope="col">Efficiency</th>
+            </tr>
+          </thead>
+          <tbody>
             {
-              costPerFpdp.callouts.map((c) => (
-                <div class="cs-callout">
-                  <p class="text-caption cs-callout-month">{c.month}</p>
-                  <p class="text-metric cs-callout-value tabular-nums">{c.value}</p>
-                  <p class="text-small cs-callout-delta">{c.delta}</p>
-                </div>
+              costPerFpdp.efficiencyRows.map((row, i) => (
+                <tr class:list={[i === costPerFpdp.efficiencyRows.length - 1 && "final-row"]}>
+                  <th scope="row">{row.month}</th>
+                  <td class="tabular-nums">{row.actual}</td>
+                  <td class="tabular-nums">{row.target}</td>
+                  <td class="tabular-nums" class:list={[row.efficiency > 0 && "cs-efficiency-pos"]}>
+                    {row.efficiency > 0 ? "+" : ""}
+                    {row.efficiency.toFixed(1)}%
+                  </td>
+                </tr>
               ))
             }
-          </div>
-        </div>
+          </tbody>
+        </table>
       </div>
     </Container>
   </Section>
@@ -851,39 +839,19 @@ const targetPoints = costPerFpdp.target.map((v, i) => ({
   }
 
   .cs-efficiency-table-wrap {
-    margin-top: var(--space-6);
+    /* Sits full-width BELOW .cs-efficiency-grid, not inside its right
+       column — stacking it there (chart + caption + this table) made that
+       column run much longer than the short text column beside it at
+       desktop widths (flagged by Kemal: "kanannya panjang kebawah
+       sendiri"). Full-width keeps both grid columns roughly the same
+       height and still gives the richer month-by-month breakdown its own
+       room, same pattern as the funnel section's table below its chart. */
+    margin-top: var(--space-8);
   }
 
   .cs-efficiency-pos {
     color: var(--color-olive);
     font-weight: 600;
-  }
-
-  .cs-callouts {
-    margin-top: var(--space-6);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
-  }
-
-  .cs-callout {
-    background: var(--color-paper-2);
-    border-radius: var(--radius-md);
-    padding: var(--space-5);
-  }
-
-  .cs-callout-month {
-    color: var(--color-ink-soft);
-  }
-
-  .cs-callout-value {
-    margin-top: var(--space-2);
-    font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem);
-  }
-
-  .cs-callout-delta {
-    margin-top: var(--space-1);
-    color: var(--color-olive);
   }
 
   .cs-channel-grid {
