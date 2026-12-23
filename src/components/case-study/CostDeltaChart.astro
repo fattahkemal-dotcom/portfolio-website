@@ -12,11 +12,15 @@ interface Point {
 
 interface Props {
   points: Point[];
+  /** Optional second series — e.g. the monthly cost target — drawn as a
+   * dashed reference line. Must align 1:1 with `points` by index (same
+   * months); only pass values that are actually disclosed. */
+  targetPoints?: Point[];
   unitLabel: string;
   verdict: string;
 }
 
-const { points, unitLabel, verdict } = Astro.props;
+const { points, targetPoints, unitLabel, verdict } = Astro.props;
 
 const W = 610;
 const H = 300;
@@ -27,9 +31,9 @@ const padB = 50;
 const plotW = W - padL - padR;
 const plotH = H - padT - padB;
 
-const values = points.map((p) => p.value);
-const vMax = Math.max(...values);
-const vMin = Math.min(...values);
+const allValues = [...points.map((p) => p.value), ...(targetPoints?.map((p) => p.value) ?? [])];
+const vMax = Math.max(...allValues);
+const vMin = Math.min(...allValues);
 const span = vMax - vMin || 1;
 
 const xAt = (i: number) => padL + (points.length === 1 ? plotW / 2 : (i / (points.length - 1)) * plotW);
@@ -39,17 +43,36 @@ const xAt = (i: number) => padL + (points.length === 1 ? plotW / 2 : (i / (point
 const yAt = (v: number) => padT + ((v - vMin) / span) * plotH;
 
 const pathD = points.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${yAt(p.value)}`).join(" ");
+const targetPathD = targetPoints?.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${yAt(p.value)}`).join(" ");
 ---
 
 <div class="cdc">
   <div class="cdc-label-row">
+    {
+      targetPoints && (
+        <span class="cdc-legend">
+          <span class="cdc-legend-swatch cdc-legend-swatch-actual" aria-hidden="true" />
+          Actual
+          <span class="cdc-legend-swatch cdc-legend-swatch-target" aria-hidden="true" />
+          Target
+        </span>
+      )
+    }
     <span class="text-caption">{unitLabel}</span>
   </div>
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${points.map((p) => `${p.label} ${p.formatted}`).join(", ")}`} class="cdc-svg">
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    role="img"
+    aria-label={`${points.map((p) => `${p.label} actual ${p.formatted}`).join(", ")}${
+      targetPoints ? `; target ${targetPoints.map((p) => `${p.label} ${p.formatted}`).join(", ")}` : ""
+    }`}
+    class="cdc-svg"
+  >
     <g class="cdc-gridlines">
       {points.map((_, i) => i > 0 && <line x1={xAt(i)} x2={xAt(i)} y1={padT - 10} y2={H - padB + 10} class="cdc-gridline" />)}
     </g>
 
+    {targetPathD && <path d={targetPathD} class="cdc-target-line" />}
     <path d={pathD} class="cdc-line" />
 
     {
@@ -79,8 +102,31 @@ const pathD = points.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${yAt(p.valu
 
   .cdc-label-row {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
     color: var(--color-ink-soft);
+  }
+
+  .cdc-legend {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-caption);
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+  }
+
+  .cdc-legend-swatch {
+    display: inline-block;
+    width: 16px;
+    height: 0;
+    border-top: 2px solid var(--color-ink);
+  }
+
+  .cdc-legend-swatch-target {
+    border-top-style: dashed;
+    border-color: var(--color-ink-soft);
   }
 
   .cdc-svg {
@@ -100,6 +146,13 @@ const pathD = points.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${yAt(p.valu
     fill: none;
     stroke: var(--color-ink);
     stroke-width: 2.5;
+  }
+
+  .cdc-target-line {
+    fill: none;
+    stroke: var(--color-ink-soft);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 5;
   }
 
   .cdc-dot {

@@ -21,12 +21,23 @@ import Button from "../../components/ui/Button.astro";
 import InteractiveFunnelChart from "../../components/case-study/InteractiveFunnelChart.astro";
 import CostDeltaChart from "../../components/case-study/CostDeltaChart.astro";
 import AcquisitionFunnel from "../../components/case-study/AcquisitionFunnel.astro";
+import EvidenceFigure from "../../components/case-study/EvidenceFigure.astro";
 import { caseStudy } from "../../data/case-studies/gentem-growth-strategy";
+import googleAdsShot from "../../assets/images/case-studies/gentem/google-ads.webp";
+import googleCrmShot from "../../assets/images/case-studies/gentem/google-crm.webp";
+import metaAdsShot from "../../assets/images/case-studies/gentem/meta-ads.webp";
+import metaCrmShot from "../../assets/images/case-studies/gentem/meta-crm.webp";
 
 const { header, sidebar, glossary, overview, funnel, costPerFpdp, channels, closing } = caseStudy;
 
 const pct = (v: number) => `${v.toFixed(1)}%`;
 const idrM = (v: number) => `IDR ${v.toFixed(2)}M`;
+const evidenceShots = {
+  "google-ads": googleAdsShot,
+  "google-crm": googleCrmShot,
+  "meta-ads": metaAdsShot,
+  "meta-crm": metaCrmShot,
+} as const;
 
 const funnelSeries = funnel.rows.map((r) => ({
   id: r.label.toLowerCase().replace(/\s+/g, "-"),
@@ -34,10 +45,17 @@ const funnelSeries = funnel.rows.map((r) => ({
   values: [...r.values],
 }));
 
-const costPoints = costPerFpdp.months
-  .map((m, i) => ({ label: m as string, value: costPerFpdp.actual[i] as number | null }))
-  .filter((p): p is { label: string; value: number } => p.value !== null)
-  .map((p) => ({ ...p, formatted: idrM(p.value) }));
+const shortMonths = ["Nov", "Dec", "Jan"];
+const costPoints = costPerFpdp.actual.map((v, i) => ({
+  label: shortMonths[i] as string,
+  value: v,
+  formatted: idrM(v),
+}));
+const targetPoints = costPerFpdp.target.map((v, i) => ({
+  label: shortMonths[i] as string,
+  value: v,
+  formatted: idrM(v),
+}));
 ---
 
 <BaseLayout title={caseStudy.meta.title} description={caseStudy.meta.description}>
@@ -233,10 +251,40 @@ const costPoints = costPerFpdp.months
           <span class="cs-chart-stage-corner" aria-hidden="true"></span>
           <CostDeltaChart
             points={costPoints}
-            unitLabel="Actual cost per FPDP, IDR millions"
+            targetPoints={targetPoints}
+            unitLabel="Cost per FPDP, IDR millions"
             verdict="Less cost. More discipline."
           />
           <p class="text-caption cs-chart-caption">{costPerFpdp.referenceNote}</p>
+
+          <div class="cs-table-wrap cs-efficiency-table-wrap">
+            <table class="cs-table">
+              <caption class="text-caption">Actual vs. target cost per FPDP (IDR)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Month</th>
+                  <th scope="col">Actual</th>
+                  <th scope="col">Target</th>
+                  <th scope="col">Efficiency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  costPerFpdp.efficiencyRows.map((row, i) => (
+                    <tr class:list={[i === costPerFpdp.efficiencyRows.length - 1 && "final-row"]}>
+                      <th scope="row">{row.month}</th>
+                      <td class="tabular-nums">{row.actual}</td>
+                      <td class="tabular-nums">{row.target}</td>
+                      <td class="tabular-nums" class:list={[row.efficiency > 0 && "cs-efficiency-pos"]}>
+                        {row.efficiency > 0 ? "+" : ""}
+                        {row.efficiency.toFixed(1)}%
+                      </td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
 
           <div class="cs-callouts">
             {
@@ -307,6 +355,28 @@ const costPoints = costPerFpdp.months
                 surface={isDark ? "ink" : "paper"}
               />
             </div>
+
+            <div class="cs-evidence hairline-top reveal" class:list={[isDark && "cs-on-ink"]}>
+              <div class="cs-evidence-head">
+                <h3 class="text-h3 cs-subheading" class:list={[isDark && "cs-on-ink"]}>Campaign evidence</h3>
+                <p class="text-caption" class:list={[isDark ? "cs-on-ink-soft" : "cs-section-tag"]}>
+                  Original reports — select to enlarge
+                </p>
+              </div>
+              <div class="cs-evidence-grid">
+                {
+                  channel.evidence.map((e) => (
+                    <EvidenceFigure
+                      src={evidenceShots[e.image]}
+                      alt={e.alt}
+                      title={e.title}
+                      body={e.body}
+                      surface={isDark ? "ink" : "paper"}
+                    />
+                  ))
+                }
+              </div>
+            </div>
           </Container>
         </Section>
       );
@@ -335,6 +405,8 @@ const costPoints = costPerFpdp.months
         <Button href="/#contact" variant="primary-ink">Book a call</Button>
         <Button href="/#work" variant="text-ink">Back to selected work</Button>
       </div>
+
+      <p class="text-caption cs-sources reveal">{closing.sourcesNote}</p>
     </Container>
   </Section>
 
@@ -778,6 +850,15 @@ const costPoints = costPerFpdp.months
     letter-spacing: 0.04em;
   }
 
+  .cs-efficiency-table-wrap {
+    margin-top: var(--space-6);
+  }
+
+  .cs-efficiency-pos {
+    color: var(--color-olive);
+    font-weight: 600;
+  }
+
   .cs-callouts {
     margin-top: var(--space-6);
     display: grid;
@@ -864,6 +945,26 @@ const costPoints = costPerFpdp.months
     padding-top: var(--space-7);
   }
 
+  .cs-evidence {
+    margin-top: var(--space-8);
+    padding-top: var(--space-7);
+  }
+
+  .cs-evidence-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+
+  .cs-evidence-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
   .cs-closing-heading {
     color: var(--color-paper);
     max-width: 18ch;
@@ -902,6 +1003,14 @@ const costPoints = costPerFpdp.months
     gap: var(--space-5);
   }
 
+  .cs-sources {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-ink-soft);
+    color: var(--color-ink-soft);
+    max-width: 72ch;
+  }
+
   /* Scroll reveal — progressive enhancement only. JS adds .is-visible;
      without JS the <noscript> override above forces full visibility, so
      content is never stuck hidden. Durations come from tokens.css, which
@@ -934,7 +1043,8 @@ const costPoints = costPerFpdp.months
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .cs-channel-grid {
+    .cs-channel-grid,
+    .cs-evidence-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

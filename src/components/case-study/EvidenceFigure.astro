@@ -1,0 +1,116 @@
+---
+// Real-screenshot evidence card for a case-study channel section — a flat
+// report/dashboard capture, not app UI, so it doesn't use the showcase
+// DeviceFrame (browser chrome implies an app screen). Hairline border +
+// corner mark matches this page's .cs-chart-stage card language instead.
+// Opens the full image in a new tab per the supplied brief's convention,
+// rather than an in-page lightbox.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  title: string;
+  body: string;
+  surface?: "paper" | "ink";
+}
+
+const { src, alt, title, body, surface = "paper" } = Astro.props;
+---
+
+<figure class:list={["ef", surface === "ink" && "ef-on-ink"]}>
+  <a class="ef-link" href={src.src} target="_blank" rel="noopener">
+    <span class="ef-corner" aria-hidden="true"></span>
+    <div class="ef-frame">
+      <Image class="ef-img" src={src} alt={alt} />
+    </div>
+    <div class="ef-bar">
+      <span class="text-caption">Original report</span>
+      <span class="text-caption">Enlarge ↗</span>
+    </div>
+  </a>
+  <figcaption class="ef-caption">
+    <p class="text-small ef-caption-title">{title}</p>
+    <p class="text-small ef-caption-body">{body}</p>
+  </figcaption>
+</figure>
+
+<style>
+  .ef {
+    min-width: 0;
+  }
+
+  .ef-link {
+    position: relative;
+    display: block;
+    border: 1px solid var(--color-line);
+    background: var(--color-paper);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .ef-link:hover {
+    border-color: var(--color-olive);
+  }
+
+  .ef-corner {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 32px;
+    height: 32px;
+    border-top: 1px solid var(--color-ink);
+    border-right: 1px solid var(--color-ink);
+    pointer-events: none;
+  }
+
+  .ef-frame {
+    padding: var(--space-4);
+    display: grid;
+    place-items: center;
+    min-height: 120px;
+    /* Screenshots are white-background report captures — always render
+       them on a true white/paper surface, even inside the dark Meta Ads
+       section, or they'd show as a muddy box against ink. */
+    background: var(--color-paper);
+  }
+
+  .ef-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ef-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--color-line);
+    color: var(--color-ink-soft);
+  }
+
+  .ef-caption {
+    margin-top: var(--space-4);
+  }
+
+  .ef-caption-title {
+    font-weight: 550;
+    color: var(--color-ink);
+  }
+
+  .ef-caption-body {
+    margin-top: var(--space-1);
+    color: var(--color-olive);
+  }
+
+  .ef-on-ink .ef-caption-title {
+    color: var(--color-paper);
+  }
+
+  .ef-on-ink .ef-caption-body {
+    color: var(--color-ink-soft);
+  }
+</style>

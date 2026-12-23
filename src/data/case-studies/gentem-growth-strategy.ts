@@ -7,14 +7,18 @@
 // is called that consistently here — never the vaguer "purchase target" —
 // to avoid the ambiguity the client called out.
 //
-// Numbers not directly in the source brief are computed, never invented:
-// the flat "Target cost per FPDP" reference line is back-solved from the
-// two disclosed variance percentages (Nov +5.8% above target, Jan -13.5%
-// below target), both of which resolve to ~IDR 2.72–2.73M — see
-// `costPerFpdp.referenceNote`. December's actual cost was not in the
-// supplied figures, so it is left `null` rather than guessed (see
-// `costPerFpdp.months`/`actual`); TrendChart renders that gap as a
-// lighter "interpolated" segment, not a plotted data point.
+// 2026-12-23 update: the client's supplied monthly table gave real actual
+// AND target cost-per-FPDP figures for all three months (previously only
+// Nov/Jan were available, with Dec left `null` and a single flat target
+// back-solved from two variance percentages). Replaced with the real
+// per-month figures below — the target is NOT flat (2.72M/2.50M/2.72M),
+// so a single reference line would have understated December's target.
+// Efficiency = (target − actual) / target, rounded to 1 decimal, per the
+// client's own formula. Four anonymized campaign/CRM screenshots (one
+// Google Ads + Google CRM, one Meta Ads + Meta CRM) were also supplied —
+// see `channels[].evidence` — and are placeholder-quality exports pending
+// Kemal's approval to publish higher-resolution versions under the same
+// filenames.
 
 export const caseStudy = {
   slug: "gentem-digital-growth-strategy",
@@ -86,16 +90,21 @@ export const caseStudy = {
     months: ["Nov 2025", "Dec 2025", "Jan 2026"],
     yMax: 3.2,
     yTicks: [0, 0.8, 1.6, 2.4, 3.2],
-    actual: [2.88, null, 2.36],
-    referenceValue: 2.72,
+    actual: [2.88, 2.67, 2.36],
+    target: [2.72, 2.5, 2.72],
     referenceNote:
-      "Target cost derived from the two disclosed variance percentages below (not a separately disclosed target figure). December's actual cost was not included in the supplied data.",
+      "Target cost per FPDP from the client's monthly performance table. Efficiency = (target − actual) / target.",
+    efficiencyRows: [
+      { month: "Nov 2025", actual: "2,878,810", target: "2,720,588", efficiency: -5.8 },
+      { month: "Dec 2025", actual: "2,672,786", target: "2,500,000", efficiency: -6.9 },
+      { month: "Jan 2026", actual: "2,355,270", target: "2,721,519", efficiency: 13.5 },
+    ],
     callouts: [
       { month: "November", value: "IDR 2.88M", delta: "5.8% above target cost" },
       { month: "January", value: "IDR 2.36M", delta: "13.5% below target cost" },
     ],
     takeaway:
-      "Cost per FPDP decreased by approximately 18.2% from November to January. January was the first of these three months to beat the cost target.",
+      "Cost per FPDP decreased by approximately 18.2% from November to January. January was the first of these three months to beat the cost target — Rp366,249 under, alongside 112% Total Contract target achievement.",
   },
   channels: [
     {
@@ -146,6 +155,20 @@ export const caseStudy = {
         ],
         note: "Bars use total contacts as the reference. They are not stage-to-stage conversion rates.",
       },
+      evidence: [
+        {
+          image: "google-ads" as const,
+          alt: "Google Ads campaign report",
+          title: "Search campaign diagnostics",
+          body: "CTR, conversion rate, and impression-share loss by campaign — the metrics used to diagnose demand capture and auction constraints.",
+        },
+        {
+          image: "google-crm" as const,
+          alt: "Google Ads CRM report",
+          title: "Downstream acquisition performance",
+          body: "1,409 contacts → 1,111 leads → 215 opportunities → 83 customers. Cost per customer: IDR 1.95M.",
+        },
+      ],
     },
     {
       id: "meta-ads",
@@ -195,6 +218,20 @@ export const caseStudy = {
         ],
         note: "Bars use total contacts as the reference. They are not stage-to-stage conversion rates.",
       },
+      evidence: [
+        {
+          image: "meta-ads" as const,
+          alt: "Meta Ads Manager campaign report",
+          title: "Media and creative diagnostics",
+          body: "Seven campaigns recorded 10.17M impressions, 1.84M reach, 0.93% link CTR, and 14.10% reported hook effectiveness.",
+        },
+        {
+          image: "meta-crm" as const,
+          alt: "Meta Ads CRM report",
+          title: "Downstream acquisition performance",
+          body: "1,637 contacts → 1,125 leads → 395 opportunities → 106 customers. Cost per customer: IDR 2.22M.",
+        },
+      ],
     },
   ],
   closing: {
@@ -213,5 +250,7 @@ export const caseStudy = {
         note: "Google Search captured demand through keyword intent, while Meta Ads used audience segmentation and tailored creative messaging.",
       },
     ],
+    sourcesNote:
+      "Data: supplied internal monthly performance table and anonymized, approved campaign/CRM report screenshots. Channel screenshots use CRM cost per customer, not monthly cost per FPDP, kept deliberately separate; reporting-snapshot dates and cross-channel attribution were not supplied. Headline figures are rounded.",
   },
 } as const;

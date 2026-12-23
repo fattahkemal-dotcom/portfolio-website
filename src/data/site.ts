@@ -98,7 +98,7 @@ export const workFeatures = [
     },
   },
   {
-    title: "Conversion Experience",
+    title: "Landing Page & Website Design",
     description:
       "Landing page design, messaging hierarchy, and user journey planning.",
     cta: { label: "View project", href: "/work/landing-page-design" },
